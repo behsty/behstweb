@@ -103,9 +103,12 @@ function Work() {
               />
             )}
 
-            <p className="mt-4 text-2xl">{project.description}</p>
+            <TextBlock text={project.description} className="mt-4 text-2xl" />
             {project.content.trim() && (
-              <p className="mt-3 text-xl text-white/70">* {project.content.trim()}</p>
+              <TextBlock
+                text={'* ' + project.content.trim()}
+                className="mt-3 text-xl text-white/70"
+              />
             )}
             <ul className="mt-5 flex flex-wrap gap-2">
               {project.tags.map((tag) => (
@@ -147,6 +150,36 @@ function Work() {
           </div>
         </article>
       </div>
+    </div>
+  )
+}
+
+// Renders plain text, turning "- " lines into a bulleted list and other lines into paragraphs.
+function TextBlock({ text, className }: { text: string; className?: string }) {
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
+  const blocks: ({ type: 'p'; text: string } | { type: 'ul'; items: string[] })[] = []
+  for (const line of lines) {
+    if (line.startsWith('- ')) {
+      const last = blocks[blocks.length - 1]
+      if (last?.type === 'ul') last.items.push(line.slice(2))
+      else blocks.push({ type: 'ul', items: [line.slice(2)] })
+    } else blocks.push({ type: 'p', text: line })
+  }
+  return (
+    <div className={className}>
+      {blocks.map((b, i) =>
+        b.type === 'p' ? (
+          <p key={i} className="mt-2 first:mt-0">
+            {b.text}
+          </p>
+        ) : (
+          <ul key={i} className="mt-2 list-disc space-y-1 pl-6">
+            {b.items.map((item, j) => (
+              <li key={j}>{item}</li>
+            ))}
+          </ul>
+        ),
+      )}
     </div>
   )
 }
